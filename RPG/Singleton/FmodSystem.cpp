@@ -7,9 +7,11 @@ FmodSystem::FmodSystem()
 
 FmodSystem::~FmodSystem()
 {
+    Release();
+    TRACE(_T("FmodSystem Release\n"));
 }
 
-FMOD_RESULT FmodSystem::Init()
+FMOD_RESULT FmodSystem::Init(FMOD_OUTPUTTYPE outputMode, unsigned int bufferlength)
 {
     FMOD_RESULT result = FMOD_OK;
     //FMOD Init
@@ -19,7 +21,7 @@ FMOD_RESULT FmodSystem::Init()
     result = _system->getVersion(&version);
     if (result != FMOD_OK) return result;
 
-    result = _system->setOutput(FMOD_OUTPUTTYPE_ASIO);
+    result = _system->setOutput(outputMode);
     if (result != FMOD_OK) return result;
 
     result = _system->getNumDrivers(&driveCount);
@@ -32,7 +34,7 @@ FMOD_RESULT FmodSystem::Init()
         return result;
     }
 
-    result = _system->setDSPBufferSize(64, 4);
+    result = _system->setDSPBufferSize(bufferlength, 4);
 
     result = _system->init(256, FMOD_INIT_NORMAL, extradriverdata);
     if (result != FMOD_OK) return result;
@@ -59,16 +61,16 @@ FMOD_RESULT FmodSystem::ChangeDrive(int idx)
     return result;
 }
 
-void FmodSystem::EnumDriverListToComboBox(HWND comboWnd)
+vector<wstring> FmodSystem::EnumDriverList()
 {
+    vector<wstring> result;
     char tempDriveName[256];
+    result.reserve(driveCount);
     for (int i = 0; i < driveCount; ++i)
     {
         _system->getDriverInfo(i, (char*)tempDriveName, sizeof(tempDriveName), 0, 0, 0, 0);
-
-        WCHAR uni[256]{};
-        int nLen = MultiByteToWideChar(CP_UTF8, 0, tempDriveName, (int)strlen(tempDriveName), NULL, NULL);
-        MultiByteToWideChar(CP_UTF8, 0, tempDriveName, (int)strlen(tempDriveName), uni, nLen);
-        SendMessage(comboWnd, CB_ADDSTRING, 0, (LPARAM)uni);
+        result.emplace_back(ShortCut::UTF8ToWstring(tempDriveName));
     }
+
+    return result;
 }

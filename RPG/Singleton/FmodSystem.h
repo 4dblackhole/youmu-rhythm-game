@@ -1,13 +1,14 @@
 #pragma once
 #include "framework.h"
+#include "SingletonBase.h"
 
-class FmodSystem
+class FmodSystem : public SingletonBase<FmodSystem>
 {
 public:
 	FmodSystem();
 	~FmodSystem();
 
-	FMOD_RESULT Init();
+	FMOD_RESULT Init(FMOD_OUTPUTTYPE outputMode, unsigned int bufferlength);
 	FMOD_RESULT Release();
 
 	FMOD_RESULT ChangeDrive(int idx);
@@ -19,7 +20,7 @@ public:
 
 	FMOD::System* System() { return _system; }
 
-	void EnumDriverListToComboBox(HWND comboWnd);
+	vector<wstring> EnumDriverList();
 
 private:
 	FMOD::System* _system = nullptr;
